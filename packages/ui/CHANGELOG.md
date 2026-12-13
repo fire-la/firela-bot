@@ -1,5 +1,12 @@
 # @firela/billclaw-ui
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [ea1202e]
+  - @firela/billclaw-core@0.9.0
+
 ## 0.1.1
 
 ### Patch Changes
