@@ -36,9 +36,10 @@ export async function runGmailConnect(
   console.log("━━━━━━━━━━━━━━━━━━━━━━━━")
   console.log("")
 
-  // Get relay URL from config
+  // Get relay URL and API key from config
   const config = await runtime.config.getConfig()
   const relayBaseUrl = config.relay?.url
+  const relayApiKey = config.relay?.apiKey
 
   if (!relayBaseUrl) {
     console.error("Error: relay.url not configured")
@@ -46,6 +47,15 @@ export async function runGmailConnect(
     console.error("Please add the following to your config:")
     console.error("  relay:")
     console.error("    url: https://relay.firela.io")
+    process.exit(1)
+  }
+
+  if (!relayApiKey) {
+    console.error("Error: relay.apiKey not configured")
+    console.error("")
+    console.error("Please add the following to your config:")
+    console.error("  relay:")
+    console.error("    apiKey: your-relay-api-key")
     process.exit(1)
   }
 
@@ -59,11 +69,21 @@ export async function runGmailConnect(
 
   // Create connect session on relay server
   const sessionSpinner = new Spinner({ text: "Creating connect session..." }).start()
-  const { sessionId, authorizeUrl } = await initiateGmailRelayAuth(
-    relayBaseUrl,
-    pkcePair.codeChallenge,
-  )
-  sessionSpinner.succeed("Connect session created")
+  let sessionId: string
+  let authorizeUrl: string
+  try {
+    const session = await initiateGmailRelayAuth(
+      relayBaseUrl,
+      relayApiKey,
+      pkcePair.codeChallenge,
+    )
+    sessionId = session.sessionId
+    authorizeUrl = session.authorizeUrl
+    sessionSpinner.succeed("Connect session created")
+  } catch (err) {
+    sessionSpinner.fail("Failed to create connect session")
+    throw err
+  }
 
   console.log("")
   console.log("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━")

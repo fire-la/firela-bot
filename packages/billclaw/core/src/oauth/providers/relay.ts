@@ -18,6 +18,7 @@ import type { Logger } from "../../runtime/types.js"
  *
  * @param relayBaseUrl - Relay server base URL (e.g., "https://relay.firela.io")
  * @param provider - Provider name (e.g., "gmail", "discord")
+ * @param apiKey - Relay API key for Bearer token authentication
  * @param codeChallenge - PKCE code challenge
  * @param logger - Optional logger
  * @returns Session ID and authorize URL
@@ -25,12 +26,20 @@ import type { Logger } from "../../runtime/types.js"
 export async function initiateRelayAuth(
   relayBaseUrl: string,
   provider: string,
+  apiKey: string,
   codeChallenge: string,
   logger?: Logger,
 ): Promise<{ sessionId: string; authorizeUrl: string }> {
+  if (!apiKey) {
+    throw new Error(`Relay API key is required to create ${provider} connect session`)
+  }
+
   const response = await fetch(`${relayBaseUrl}/api/connect/session`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+    },
     body: JSON.stringify({
       provider,
       code_challenge: codeChallenge,

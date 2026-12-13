@@ -25,16 +25,18 @@ import {
  * Delegates to initiateRelayAuth with provider='gmail'.
  *
  * @param relayBaseUrl - Relay server base URL (e.g., "https://relay.firela.io")
+ * @param apiKey - Relay API key for Bearer token authentication
  * @param codeChallenge - PKCE code challenge
  * @param logger - Optional logger
  * @returns Session ID and authorize URL
  */
 export async function initiateGmailRelayAuth(
   relayBaseUrl: string,
+  apiKey: string,
   codeChallenge: string,
   logger?: Logger,
 ): Promise<{ sessionId: string; authorizeUrl: string }> {
-  return initiateRelayAuth(relayBaseUrl, "gmail", codeChallenge, logger)
+  return initiateRelayAuth(relayBaseUrl, "gmail", apiKey, codeChallenge, logger)
 }
 
 /**
